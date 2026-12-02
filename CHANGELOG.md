@@ -1,9 +1,13 @@
-## Unreleased — Flutter 3.50 migration
+## 4.0.0 - 2026-12-02
 
-- Require Flutter 3.50 and Dart 3.14 or newer compatible versions.
-- Migrate maintained Material/Cupertino imports to `material_ui`/`cupertino_ui` where used and apply the official Dart fixes.
-- UI-facing theme and widget types now belong to the new design packages. Consumers must migrate together; legacy SDK `ThemeData`/`TextTheme` are distinct types. Treat this as a breaking release before publishing; no release is performed by this migration.
-- Development examples may use `pubspec_overrides.yaml` for migrated sibling packages. Release compatible dependency versions and update hosted constraints before independent distribution.
+- Raise the SDK minimum to Flutter 3.50 and Dart 3.14.
+- Use standalone `material_ui` in the file-picker example and its widget tests. The file model, MIME detection, and upload helpers use design-neutral Flutter APIs.
+- Update the example's direct dependencies and document file selection and map round trips on the web.
+- Add `VPlatformImageBuilder`, `VImageRenderConfig`, and a reusable image provider resolver for URL, byte, asset, and native path sources.
+- Reuse stable URL cache keys through `cached_network_image`, with targeted preloading and eviction, custom rendition keys, and opt-in scoped persistent caching for protected images.
+- Add `VPlatformFilePreview` for images, caller-supplied video posters, and generic attachment fallbacks.
+- Add `VPlatformAvatarImage` for circular or rounded profile images with accessible initials and customizable fallbacks.
+- Align the example's Android toolchain with Flutter 3.50.
 
 ## 3.0.0 - 2026-11-04
 

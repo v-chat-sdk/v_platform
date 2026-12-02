@@ -1,16 +1,33 @@
-# example
+# v_platform example
 
-A new Flutter project.
+This example shows how to turn picked files into `VPlatformFile` objects and
+inspect their source, size, and MIME type. It uses standalone `material_ui`.
 
-## Getting Started
+## Run on the web
 
-This project is a starting point for a Flutter application.
+Use Flutter 3.50 or newer with Dart 3.14 through 3.x. From this directory, run
+the development server and open the URL it prints.
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run -d web-server --web-port 7357
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+Choose **Pick files** and select a small image or text file. Use **Test
+serialization** on the selected file to try a map round trip. Choose a file on
+the web to exercise the in-memory bytes path.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Use **Show preview samples** to compare asset and byte rendering, a video
+poster, a generic-file fallback, and image and initials avatars. The web
+example also loads its own same-origin image with caching enabled and
+disabled. On native platforms, select a local image to try the file-path
+renderer.
+
+## Verify
+
+```sh
+flutter analyze
+flutter test
+```
+
+The example tests cover picking, previews, error handling, and the empty state.

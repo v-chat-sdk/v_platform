@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:v_platform/v_platform.dart';
 
 import '../utils/file_picker_helper.dart';
+import 'file_preview_tile.dart';
+import 'preview_samples.dart';
 
 typedef PickFiles = Future<List<VPlatformFile>> Function();
 
@@ -18,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final List<VPlatformFile> _pickedFiles = <VPlatformFile>[];
   bool _isPicking = false;
+  bool _showSamples = false;
   String? _errorMessage;
 
   Future<void> _pickFiles() async {
@@ -44,21 +47,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final sampleOffset = _showSamples ? 1 : 0;
     return Scaffold(
       appBar: AppBar(title: const Text('Media Picker')),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: FilledButton.icon(
-              onPressed: _isPicking ? null : _pickFiles,
-              icon: _isPicking
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.attach_file),
-              label: Text(_isPicking ? 'Picking…' : 'Pick files'),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: _isPicking ? null : _pickFiles,
+                  icon: _isPicking
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.attach_file),
+                  label: Text(_isPicking ? 'Picking…' : 'Pick files'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => setState(() => _showSamples = !_showSamples),
+                  icon: const Icon(Icons.image_outlined),
+                  label: Text(
+                    _showSamples
+                        ? 'Hide preview samples'
+                        : 'Show preview samples',
+                  ),
+                ),
+              ],
             ),
           ),
           if (_errorMessage case final error?)
@@ -70,41 +90,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           Expanded(
-            child: _pickedFiles.isEmpty
+            child: _pickedFiles.isEmpty && !_showSamples
                 ? const Center(child: Text('No files selected.'))
                 : ListView.builder(
-                    itemCount: _pickedFiles.length,
+                    itemCount: _pickedFiles.length + sampleOffset,
                     itemBuilder: (context, index) {
-                      final current = _pickedFiles[index];
-                      return ListTile(
-                        leading: current.isContentImage && current.isFromBytes
-                            ? Image.memory(
-                                current.uint8List,
-                                width: 48,
-                                height: 48,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(Icons.broken_image_outlined),
-                              )
-                            : const Icon(Icons.insert_drive_file_outlined),
-                        title: Text(current.name),
-                        subtitle: Text(
-                          '${current.mediaType.name} • '
-                          '${current.extension.isEmpty ? 'no extension' : current.extension} '
-                          '• ${current.readableSize}',
-                        ),
-                        trailing: kIsWeb
-                            ? IconButton(
-                                tooltip: 'Test serialization',
-                                onPressed: () {
-                                  setState(() {
-                                    _pickedFiles[index] = VPlatformFile.fromMap(
-                                      current.toMap(),
-                                    );
-                                  });
-                                },
-                                icon: const Icon(Icons.swap_calls),
-                              )
+                      if (index < sampleOffset) return const PreviewSamples();
+                      final fileIndex = index - sampleOffset;
+                      final current = _pickedFiles[fileIndex];
+                      return FilePreviewTile(
+                        file: current,
+                        onSerialize: kIsWeb
+                            ? () => setState(() {
+                                _pickedFiles[fileIndex] = VPlatformFile.fromMap(
+                                  current.toMap(),
+                                );
+                              })
                             : null,
                       );
                     },

@@ -7,15 +7,18 @@ upload helpers.
 
 ## Requirements
 
-- Dart 3.13 or newer
-- Flutter 3.47 or newer
-- Android, iOS, Linux, macOS, web/WASM, and Windows
+- Flutter 3.50 or newer with Dart 3.14 through 3.x.
+- Android, iOS, Linux, macOS, web/WASM, and Windows.
+
+The file, upload, and image APIs use Flutter core types. The image helpers
+use [`cached_network_image`](https://pub.dev/packages/cached_network_image)
+for persistent network caching on native platforms.
 
 ## Installation
 
 ```yaml
 dependencies:
-  v_platform: ^3.0.0
+  v_platform: ^4.0.0
 ```
 
 ```dart
@@ -94,12 +97,87 @@ and asset sources to bytes before uploading them.
 `VPlatforms.osInWeb` reports the browser host platform, while
 `VPlatforms.isWebRunOnMobile` identifies Android and iOS browsers.
 
-Run the interactive sample with:
+## Render and cache images
+
+`VPlatformImageBuilder` accepts bytes, a native file path, a Flutter asset, or
+a URL. It uses the same Flutter layout, semantics, loading, and error callbacks
+for each source. Pick local files as bytes on the web.
+
+```dart
+final photo = VPlatformFile.fromUrl(
+  networkUrl: 'https://cdn.example.com/photos/p160.jpg',
+);
+
+VPlatformImageBuilder(
+  source: photo,
+  width: 160,
+  height: 120,
+  fit: BoxFit.cover,
+  semanticLabel: 'Profile photo',
+  config: VImageRenderConfig.thumbnail,
+  retryBuilder: (context, retry) => GestureDetector(
+    onTap: retry,
+    child: const Text('Retry photo'),
+  ),
+);
+```
+
+- A URL request uses the full URL, including its query. The default cache
+  key comes from `getCachedUrlKey`, which ignores query strings and fragments.
+  Supply `cacheKey` when an object version or image rendition has its own
+  identity. `cacheNetworkImages: false` bypasses the package's disk cache.
+- For protected images, pass a `protectedResolver` that returns a
+  `VResolvedImageUrl` with a download URI and optional headers. Retrying calls
+  the resolver again. URLs with a supplied resolver, request headers,
+  recognized AWS signatures, or `isProtected: true` default to memory-only
+  loading. Opt in to native persistent caching with
+  `cacheProtectedImages: true` and a non-secret account or session
+  `cacheNamespace`.
+- Web network requests use browser caching behavior. Host images on the same
+  origin or configure the server to allow the required cross-origin requests.
+
+Resolve a provider directly for avatars and decorations. Use the same
+provider for rendering, preloading, and eviction.
+
+```dart
+final provider = await const VPlatformImageProviderResolver().resolve(photo);
+if (context.mounted) {
+  await VPlatformImageCache.precache(context, provider);
+}
+// Pass provider to Image or DecorationImage, or later evict that resource.
+await VPlatformImageCache.evict(provider);
+```
+
+`VPlatformFilePreview` uses the image renderer for image files. Supply a
+`videoPoster` for a video or a `fallback` widget for other files.
+
+### Profile avatars
+
+`VPlatformAvatarImage` uses the same renderer and cache options. It shows
+name initials or a custom fallback while the image loads, if it fails, or
+when the profile has no image. The shape defaults to a circle. Set
+`borderRadius` for a rounded square.
+
+```dart
+VPlatformAvatarImage(
+  source: photo,
+  name: 'Hatem Ragap',
+  size: 48,
+);
+```
+
+## Run the example
+
+From this checkout, run the example on the web.
 
 ```bash
 cd example
-flutter run -d chrome
+flutter pub get
+flutter run -d web-server --web-port 7357
 ```
 
-The example app targets iOS 14 and macOS 10.15 or newer, matching the current
-`file_picker` Darwin implementation.
+Choose **Pick files** to see each file's size and MIME type. Choose **Test
+serialization** to pass a selected file through its map representation and
+back into a `VPlatformFile`. The web example uses bytes for local selections.
+
+See the [example README](example/README.md) for verification commands.

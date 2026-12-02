@@ -1,3 +1,10 @@
 export './src/enums.dart';
+export './src/images/v_image_render_config.dart';
+export './src/images/v_platform_avatar_image.dart';
+export './src/images/v_platform_file_preview.dart';
+export './src/images/v_platform_image_builder.dart';
+export './src/images/v_platform_image_cache.dart';
+export './src/images/v_platform_image_provider_resolver.dart';
+export './src/images/v_resolved_image_url.dart';
 export './src/platforms.dart';
 export './src/v_platform_file.dart';

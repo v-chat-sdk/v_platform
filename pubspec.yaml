@@ -1,6 +1,6 @@
 name: v_platform
-description: Cross-platform Flutter file metadata, serialization, MIME detection, and multipart upload utilities.
-version: 3.0.0
+description: Cross-platform file and image helpers for Flutter, including file metadata, multipart uploads, image caching, and attachment previews.
+version: 4.0.0
 homepage: https://github.com/v-chat-sdk/v_platform
 repository: https://github.com/v-chat-sdk/v_platform
 issue_tracker: https://github.com/v-chat-sdk/v_platform/issues
@@ -16,10 +16,12 @@ environment:
   flutter: '>=3.50.0'
 
 dependencies:
+  cached_network_image: ^4.1.1
   crypto: ^3.0.8
   file_sizes: ^1.0.6
   flutter:
     sdk: flutter
+  flutter_cache_manager: ^3.5.0
   http: ^1.6.0
   http_parser: ^4.1.2
   mime: ^2.1.0

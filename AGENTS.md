@@ -37,6 +37,8 @@ Name tests `*_test.dart` and group them by behavior. Cover constructor validatio
 
 History favors short, imperative subjects such as `Fix set file from url issue` and `Support Flutter V3.22`; release commits use `## 2.1.5 - ...`. Keep each commit focused. Pull requests should explain behavior and compatibility impact, link relevant issues, list commands actually run, and include screenshots for visible example changes. Update `CHANGELOG.md` for user-facing changes. Exclude secrets, local SDK paths, `.dart_tool/`, `build/`, and generated plugin registrants.
 
-## Local package migration dependencies
+## Package release dependencies
 
-The development overrides in `example/pubspec_overrides.yaml` point to migrated sibling packages in the organized workspace. Keep the relative layout when developing this migration. Hosted releases may still expose legacy Material theme types. Before distributing a checkout independently, release compatible dependency versions and update its hosted constraints; do not publish local paths or force incompatible overrides.
+The example uses the package checkout through its existing relative dependency.
+Use hosted dependencies in published package manifests and keep checkout-only
+overrides out of release archives.
